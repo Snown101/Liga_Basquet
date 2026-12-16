@@ -12,29 +12,54 @@ use Illuminate\View\View;
 
 class ControladorPartido extends Controlador
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $filtros = $request->validate([
+            'equipo_id' => ['nullable', 'integer', 'exists:equipos,id'],
+            'estado' => ['nullable', Rule::in(['programado', 'finalizado'])],
+            'fecha_desde' => ['nullable', 'date'],
+            'fecha_hasta' => ['nullable', 'date'],
+        ]);
+
+        $consulta = Partido::with(['local', 'visitante']);
+
+        if (! empty($filtros['equipo_id'])) {
+            $equipoId = (int) $filtros['equipo_id'];
+            $consulta->where(function ($q) use ($equipoId): void {
+                $q->where('equipo_local_id', $equipoId)
+                    ->orWhere('equipo_visitante_id', $equipoId);
+            });
+        }
+
+        if (! empty($filtros['estado'])) {
+            $consulta->where('estado', $filtros['estado']);
+        }
+
+        if (! empty($filtros['fecha_desde'])) {
+            $consulta->whereDate('fecha_hora', '>=', $filtros['fecha_desde']);
+        }
+
+        if (! empty($filtros['fecha_hasta'])) {
+            $consulta->whereDate('fecha_hora', '<=', $filtros['fecha_hasta']);
+        }
+
         return view('partidos.listado', [
-            'partidos' => Partido::with(['local', 'visitante'])
-                ->orderByDesc('fecha_hora')
-                ->paginate(12),
+            'partidos' => $consulta->orderByDesc('fecha_hora')->paginate(12)->withQueryString(),
+            'equipos' => Equipo::orderBy('nombre')->get(),
+            'filtros' => $filtros,
         ]);
     }
 
     public function create(): View
     {
-        return view('partidos.crear', [
-            'equipos' => Equipo::orderBy('nombre')->get(),
-        ]);
+        return view('partidos.crear', ['equipos' => Equipo::orderBy('nombre')->get()]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $partido = Partido::create($this->validarPartido($request));
 
-        return redirect()
-            ->route('partidos.show', $partido)
-            ->with('success', 'Partido registrado correctamente.');
+        return redirect()->route('partidos.show', $partido)->with('success', 'Partido registrado correctamente.');
     }
 
     public function show(Partido $partido): View
@@ -56,18 +81,14 @@ class ControladorPartido extends Controlador
     {
         $partido->update($this->validarPartido($request));
 
-        return redirect()
-            ->route('partidos.show', $partido)
-            ->with('success', 'Partido actualizado correctamente.');
+        return redirect()->route('partidos.show', $partido)->with('success', 'Partido actualizado correctamente.');
     }
 
     public function destroy(Partido $partido): RedirectResponse
     {
         $partido->delete();
 
-        return redirect()
-            ->route('partidos.index')
-            ->with('success', 'Partido eliminado correctamente.');
+        return redirect()->route('partidos.index')->with('success', 'Partido eliminado correctamente.');
     }
 
     private function validarPartido(Request $request): array
