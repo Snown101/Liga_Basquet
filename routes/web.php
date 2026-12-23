@@ -30,4 +30,5 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('partidos', ControladorPartido::class);
     Route::get('/estadisticas', [ControladorEstadistica::class, 'index'])->name('estadisticas.index');
+    Route::get('/estadisticas/exportar', [ControladorEstadistica::class, 'exportar'])->name('estadisticas.exportar');
 });
