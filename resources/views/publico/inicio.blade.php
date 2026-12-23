@@ -126,7 +126,7 @@
 <div class="public-grid" style="margin-top: 20px;">
 
     {{-- PRÓXIMOS PARTIDOS --}}
-    <section class="card full">
+    <section class="card full" id="calendario">
         <h2>Próximos partidos</h2>
 
         <table class="public-table">
@@ -165,8 +165,8 @@
     </section>
 
     {{-- TABLA DE POSICIONES --}}
-    <section class="card">
-        <h2>Tabla de posiciones</h2>
+    <section class="card" id="posiciones">
+    <h2>Tabla de posiciones</h2>
 
         <table class="public-table">
             <thead>

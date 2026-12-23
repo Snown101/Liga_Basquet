@@ -471,24 +471,43 @@
     </style>
 </head>
 <body>
+
 <nav>
     <div class="container">
-        <a class="brand" href="{{ auth()->check() ? route('dashboard') : route('login') }}">Liga de Básquetbol</a>
+
+        <a class="brand" href="{{ route('publico.inicio') }}">
+            Liga de Básquetbol
+        </a>
+
         @auth
+
             <a href="{{ route('dashboard') }}">Inicio</a>
             <a href="{{ route('equipos.index') }}">Equipos</a>
             <a href="{{ route('partidos.index') }}">Partidos</a>
             <a href="{{ route('estadisticas.index') }}">Estadísticas</a>
+
             <form class="inline" method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button class="btn btn-secondary" type="submit">Salir</button>
+                <button class="btn btn-secondary" type="submit">
+                    Salir
+                </button>
             </form>
+
         @else
-            <a href="{{ route('login') }}">Iniciar sesión</a>
-            <a href="{{ route('register') }}">Registrarse</a>
+
+            <a href="{{ route('publico.inicio') }}">Inicio</a>
+            <a href="{{ route('publico.inicio') }}#posiciones">Posiciones</a>
+            <a href="{{ route('publico.inicio') }}#calendario">Calendario</a>
+
+            <a href="{{ route('login') }}" class="btn btn-primary">
+                Iniciar sesión
+            </a>
+
         @endauth
+
     </div>
 </nav>
+
 <main class="container">
     @if (session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
