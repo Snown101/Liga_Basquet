@@ -491,37 +491,43 @@
     </style>
 </head>
 <body>
-@php
-    $tienePortalPublico = \Illuminate\Support\Facades\Route::has('inicio.publico');
-    $urlMarca = auth()->check()
-        ? route('dashboard')
-        : ($tienePortalPublico ? route('inicio.publico') : route('login'));
-@endphp
+
 <nav>
     <div class="container">
-        <a class="brand" href="{{ $urlMarca }}">Liga de Básquetbol</a>
+
+        <a class="brand" href="{{ route('publico.inicio') }}">
+            Liga de Básquetbol
+        </a>
+
         @auth
+
             <a href="{{ route('dashboard') }}">Inicio</a>
             <a href="{{ route('equipos.index') }}">Equipos</a>
             <a href="{{ route('partidos.index') }}">Partidos</a>
             <a href="{{ route('estadisticas.index') }}">Estadísticas</a>
+
             <form class="inline" method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button class="btn btn-secondary" type="submit">Salir</button>
+                <button class="btn btn-secondary" type="submit">
+                    Salir
+                </button>
             </form>
+
         @else
-            @if ($tienePortalPublico)
-                <a href="{{ route('inicio.publico') }}">Inicio</a>
-                <a href="{{ route('inicio.publico') }}#posiciones">Posiciones</a>
-                <a href="{{ route('inicio.publico') }}#calendario">Calendario</a>
-                <a class="btn btn-secondary" href="{{ route('login') }}">Iniciar sesión</a>
-            @else
-                <a href="{{ route('login') }}">Iniciar sesión</a>
-                <a href="{{ route('register') }}">Registrarse</a>
-            @endif
+
+            <a href="{{ route('publico.inicio') }}">Inicio</a>
+            <a href="{{ route('publico.inicio') }}#posiciones">Posiciones</a>
+            <a href="{{ route('publico.inicio') }}#calendario">Calendario</a>
+
+            <a href="{{ route('login') }}" class="btn btn-primary">
+                Iniciar sesión
+            </a>
+
         @endauth
+
     </div>
 </nav>
+
 <main class="container">
     @if (session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
