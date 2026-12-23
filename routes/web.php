@@ -30,5 +30,6 @@ Route::middleware('auth')->group(function () {
     Route::delete('/jugadores/{jugador}', [ControladorJugador::class, 'destroy'])->name('jugadores.destroy');
 
     Route::resource('partidos', ControladorPartido::class);
+    Route::post('/partidos/{partido}/estadisticas', [ControladorPartido::class, 'guardarEstadisticas'])->name('partidos.estadisticas.store');
     Route::get('/estadisticas', [ControladorEstadistica::class, 'index'])->name('estadisticas.index');
 });
