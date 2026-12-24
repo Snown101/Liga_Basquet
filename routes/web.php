@@ -6,10 +6,11 @@ use App\Http\Controllers\ControladorEquipo;
 use App\Http\Controllers\ControladorEstadistica;
 use App\Http\Controllers\ControladorJugador;
 use App\Http\Controllers\ControladorPartido;
+use App\Http\Controllers\ControladorPublico;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : redirect()->route('login'));
-
+Route::get('/', [ControladorPublico::class, 'index'])
+    ->name('publico.inicio');
 Route::middleware('guest')->group(function () {
     Route::get('/login', [ControladorAutenticacion::class, 'showLogin'])->name('login');
     Route::post('/login', [ControladorAutenticacion::class, 'login'])->name('login.store');
@@ -29,5 +30,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/jugadores/{jugador}', [ControladorJugador::class, 'destroy'])->name('jugadores.destroy');
 
     Route::resource('partidos', ControladorPartido::class);
+    Route::post('/partidos/{partido}/estadisticas', [ControladorPartido::class, 'guardarEstadisticas'])->name('partidos.estadisticas.store');
     Route::get('/estadisticas', [ControladorEstadistica::class, 'index'])->name('estadisticas.index');
+    Route::get('/estadisticas/exportar', [ControladorEstadistica::class, 'exportar'])->name('estadisticas.exportar');
 });
