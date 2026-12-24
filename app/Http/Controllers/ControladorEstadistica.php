@@ -56,18 +56,32 @@ class ControladorEstadistica extends Controlador
 
             $cantidadJugados = $jugados->count();
 
+            $racha = $jugados
+            ->take(5)
+            ->reverse()
+            ->map(function (Partido $partido) use ($equipo): string {
+                $esLocal = $partido->equipo_local_id === $equipo->id;
+
+                $pf = (int) ($esLocal ? $partido->puntos_local : $partido->puntos_visitante);
+                $pc = (int) ($esLocal ? $partido->puntos_visitante : $partido->puntos_local);
+
+                return $pf > $pc ? 'G' : 'P';
+            })
+            ->values();
+
             return [
-                'equipo' => $equipo,
-                'pj' => $cantidadJugados,
-                'pg' => $ganados,
-                'pp' => $perdidos,
-                'pf' => $puntosFavor,
-                'pc' => $puntosContra,
-                'dif' => $puntosFavor - $puntosContra,
-                'efectividad' => $cantidadJugados > 0
-                    ? round(($ganados / $cantidadJugados) * 100, 1)
-                    : 0,
-            ];
+            'equipo' => $equipo,
+            'pj' => $cantidadJugados,
+            'pg' => $ganados,
+            'pp' => $perdidos,
+            'pf' => $puntosFavor,
+            'pc' => $puntosContra,
+            'dif' => $puntosFavor - $puntosContra,
+            'efectividad' => $cantidadJugados > 0
+                ? round(($ganados / $cantidadJugados) * 100, 1)
+                : 0,
+            'racha' => $racha,
+        ];
         })->sort(function (array $a, array $b): int {
             return [$b['pg'], $b['dif'], $b['pf']] <=> [$a['pg'], $a['dif'], $a['pf']];
         })->values();
