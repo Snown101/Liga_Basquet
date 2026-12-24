@@ -82,23 +82,34 @@ class ControladorEstadistica extends Controlador
             })->values();
     }
 
-    private function construirTabla(Collection $equipos, Collection $partidos): Collection
-    {
-        return $equipos->map(function (Equipo $equipo) use ($partidos): array {
-            $jugados = $partidos->filter(fn (Partido $p): bool =>
-                $p->equipo_local_id === $equipo->id || $p->equipo_visitante_id === $equipo->id);
-            $ganados = $perdidos = $pfTotal = $pcTotal = 0;
-            foreach ($jugados as $partido) {
-                $local = $partido->equipo_local_id === $equipo->id;
-                $pf = (int) ($local ? $partido->puntos_local : $partido->puntos_visitante);
-                $pc = (int) ($local ? $partido->puntos_visitante : $partido->puntos_local);
-                $pfTotal += $pf; $pcTotal += $pc;
-                $pf > $pc ? $ganados++ : $perdidos++;
-            }
-            $pj = $jugados->count();
-            return ['equipo'=>$equipo, 'pj'=>$pj, 'pg'=>$ganados, 'pp'=>$perdidos,
-                'pf'=>$pfTotal, 'pc'=>$pcTotal, 'dif'=>$pfTotal-$pcTotal,
-                'efectividad'=>$pj ? round(($ganados/$pj)*100, 1) : 0];
-        })->sort(fn ($a,$b) => [$b['pg'],$b['dif'],$b['pf']] <=> [$a['pg'],$a['dif'],$a['pf']])->values();
+            $racha = $jugados
+            ->take(5)
+            ->reverse()
+            ->map(function (Partido $partido) use ($equipo): string {
+                $esLocal = $partido->equipo_local_id === $equipo->id;
+
+                $pf = (int) ($esLocal ? $partido->puntos_local : $partido->puntos_visitante);
+                $pc = (int) ($esLocal ? $partido->puntos_visitante : $partido->puntos_local);
+
+                return $pf > $pc ? 'G' : 'P';
+            })
+            ->values();
+
+            return [
+            'equipo' => $equipo,
+            'pj' => $cantidadJugados,
+            'pg' => $ganados,
+            'pp' => $perdidos,
+            'pf' => $puntosFavor,
+            'pc' => $puntosContra,
+            'dif' => $puntosFavor - $puntosContra,
+            'efectividad' => $cantidadJugados > 0
+                ? round(($ganados / $cantidadJugados) * 100, 1)
+                : 0,
+            'racha' => $racha,
+        ];
+        })->sort(function (array $a, array $b): int {
+            return [$b['pg'], $b['dif'], $b['pf']] <=> [$a['pg'], $a['dif'], $a['pf']];
+        })->values();
     }
 }
