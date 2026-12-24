@@ -12,22 +12,7 @@ class EstadisticaPartido extends Model
 
     protected $table = 'estadisticas_partido';
 
-    protected $fillable = [
-        'partido_id',
-        'jugador_id',
-        'puntos',
-        'rebotes',
-        'asistencias',
-    ];
-
-    protected function casts(): array
-    {
-        return [
-            'puntos' => 'integer',
-            'rebotes' => 'integer',
-            'asistencias' => 'integer',
-        ];
-    }
+    protected $fillable = ['partido_id', 'jugador_id', 'puntos', 'rebotes', 'asistencias'];
 
     public function partido(): BelongsTo
     {
