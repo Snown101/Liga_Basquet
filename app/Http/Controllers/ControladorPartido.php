@@ -3,79 +3,287 @@
 namespace App\Http\Controllers;
 
 use App\Models\Equipo;
-use App\Models\EstadisticaPartido;
 use App\Models\Partido;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\DB;
 
 class ControladorPartido extends Controlador
 {
-    public function index(Request $request): View
+    public function index(): View
     {
-        $filtros = $request->validate([
-            'equipo_id' => ['nullable', 'integer', 'exists:equipos,id'],
-            'estado' => ['nullable', Rule::in(['programado', 'finalizado'])],
-            'fecha_desde' => ['nullable', 'date'],
-            'fecha_hasta' => ['nullable', 'date'],
-        ]);
-
-        $consulta = Partido::with(['local', 'visitante']);
-
-        if (! empty($filtros['equipo_id'])) {
-            $equipoId = (int) $filtros['equipo_id'];
-            $consulta->where(function ($q) use ($equipoId): void {
-                $q->where('equipo_local_id', $equipoId)
-                    ->orWhere('equipo_visitante_id', $equipoId);
-            });
-        }
-
-        if (! empty($filtros['estado'])) {
-            $consulta->where('estado', $filtros['estado']);
-        }
-
-        if (! empty($filtros['fecha_desde'])) {
-            $consulta->whereDate('fecha_hora', '>=', $filtros['fecha_desde']);
-        }
-
-        if (! empty($filtros['fecha_hasta'])) {
-            $consulta->whereDate('fecha_hora', '<=', $filtros['fecha_hasta']);
-        }
-
         return view('partidos.listado', [
-            'partidos' => $consulta->orderByDesc('fecha_hora')->paginate(12)->withQueryString(),
-            'equipos' => Equipo::orderBy('nombre')->get(),
-            'filtros' => $filtros,
+            'partidos' => Partido::with(['local', 'visitante'])
+                ->orderByDesc('fecha_hora')
+                ->paginate(12),
+        ]);
+    }
+    public function crearCalendario(): View|RedirectResponse
+    {
+        $equipos = Equipo::orderBy('nombre')->get();
+
+        if ($equipos->count() < 2) {
+            return redirect()
+                ->route('partidos.index')
+                ->with('error', 'Se necesitan al menos dos equipos registrados para generar el calendario.');
+        }
+
+        return view('partidos.calendario', compact('equipos'));
+    }
+
+    
+    
+public function previsualizarCalendario(Request $request): View
+{
+    $datos = $request->validate([
+        'fecha_inicio' => ['required', 'date'],
+        'hora_base' => ['required', 'date_format:H:i'],
+        'dias_entre_jornadas' => ['required', 'integer', 'min:1'],
+        'sede' => ['required', 'string', 'max:180'],
+        'modalidad' => ['required', Rule::in(['una_vuelta', 'ida_vuelta'])],
+    ]);
+
+    $equipos = Equipo::orderBy('nombre')->get();
+
+    if ($equipos->count() < 2) {
+        throw ValidationException::withMessages([
+            'equipos' => 'Se necesitan al menos dos equipos registrados.',
         ]);
     }
 
+    $equiposRotados = $equipos->all();
+
+    if (count($equiposRotados) % 2 !== 0) {
+        $equiposRotados[] = null;
+    }
+
+    $totalEquipos = count($equiposRotados);
+    $totalJornadas = $totalEquipos - 1;
+    $jornadasIda = [];
+
+    for ($ronda = 0; $ronda < $totalJornadas; $ronda++) {
+        $partidosJornada = [];
+
+        for ($i = 0; $i < $totalEquipos / 2; $i++) {
+            $equipoA = $equiposRotados[$i];
+            $equipoB = $equiposRotados[$totalEquipos - 1 - $i];
+
+            if ($equipoA === null || $equipoB === null) {
+                continue;
+            }
+
+            if (($ronda + $i) % 2 === 0) {
+                $local = $equipoA;
+                $visitante = $equipoB;
+            } else {
+                $local = $equipoB;
+                $visitante = $equipoA;
+            }
+
+            $partidosJornada[] = [
+                'local' => $local,
+                'visitante' => $visitante,
+            ];
+        }
+
+        $jornadasIda[] = $partidosJornada;
+
+        $ultimoEquipo = array_pop($equiposRotados);
+        array_splice($equiposRotados, 1, 0, [$ultimoEquipo]);
+    }
+
+    $jornadasCompletas = $jornadasIda;
+
+    if ($datos['modalidad'] === 'ida_vuelta') {
+        foreach ($jornadasIda as $partidosJornada) {
+            $partidosVuelta = [];
+
+            foreach ($partidosJornada as $partido) {
+                $partidosVuelta[] = [
+                    'local' => $partido['visitante'],
+                    'visitante' => $partido['local'],
+                ];
+            }
+
+            $jornadasCompletas[] = $partidosVuelta;
+        }
+    }
+
+    $fechaInicio = \Illuminate\Support\Carbon::parse($datos['fecha_inicio'])
+        ->setTimeFromTimeString($datos['hora_base']);
+
+    $jornadas = [];
+    $enfrentamientos = [];
+
+    foreach ($jornadasCompletas as $indice => $partidosJornada) {
+        $fechaJornada = $fechaInicio->copy()->addDays(
+            $indice * (int) $datos['dias_entre_jornadas']
+        );
+
+        $partidos = [];
+
+        foreach ($partidosJornada as $indicePartido => $partido) {
+            $fechaPartido = $fechaJornada->copy()
+                ->addMinutes($indicePartido * 90);
+
+            $enfrentamiento = [
+                'local' => $partido['local'],
+                'visitante' => $partido['visitante'],
+                'jornada' => $indice + 1,
+                'fecha_hora' => $fechaPartido,
+            ];
+
+            $partidos[] = $enfrentamiento;
+            $enfrentamientos[] = $enfrentamiento;
+        }
+
+        $jornadas[] = [
+            'numero' => $indice + 1,
+            'fecha' => $fechaJornada,
+            'partidos' => $partidos,
+        ];
+    }
+
+    return view('partidos.calendario', [
+        'equipos' => $equipos,
+        'datos' => $datos,
+        'jornadas' => $jornadas,
+        'enfrentamientos' => $enfrentamientos,
+    ]);
+}
+
+    public function generarCalendario(Request $request): RedirectResponse
+    {
+        $datos = $request->validate([
+            'fecha_inicio' => ['required', 'date'],
+            'hora_base' => ['required', 'date_format:H:i'],
+            'dias_entre_jornadas' => ['required', 'integer', 'min:1'],
+            'sede' => ['required', 'string', 'max:180'],
+            'modalidad' => ['required', Rule::in(['una_vuelta', 'ida_vuelta'])],
+        ]);
+
+        $equipos = Equipo::orderBy('nombre')->get();
+
+        if ($equipos->count() < 2) {
+            return redirect()
+                ->route('partidos.index')
+                ->with('error', 'Se necesitan al menos dos equipos registrados.');
+        }
+
+        $equiposRotados = $equipos->all();
+
+        if (count($equiposRotados) % 2 !== 0) {
+            $equiposRotados[] = null;
+        }
+
+        $totalEquipos = count($equiposRotados);
+        $totalJornadas = $totalEquipos - 1;
+        $jornadasIda = [];
+
+        for ($ronda = 0; $ronda < $totalJornadas; $ronda++) {
+            $partidosJornada = [];
+
+            for ($i = 0; $i < $totalEquipos / 2; $i++) {
+                $equipoA = $equiposRotados[$i];
+                $equipoB = $equiposRotados[$totalEquipos - 1 - $i];
+
+                if ($equipoA === null || $equipoB === null) {
+                    continue;
+                }
+
+                if (($ronda + $i) % 2 === 0) {
+                    $local = $equipoA;
+                    $visitante = $equipoB;
+                } else {
+                    $local = $equipoB;
+                    $visitante = $equipoA;
+                }
+
+                $partidosJornada[] = [
+                    'local' => $local,
+                    'visitante' => $visitante,
+                ];
+            }
+
+            $jornadasIda[] = $partidosJornada;
+
+            $ultimoEquipo = array_pop($equiposRotados);
+            array_splice($equiposRotados, 1, 0, [$ultimoEquipo]);
+        }
+
+        $jornadasCompletas = $jornadasIda;
+
+        if ($datos['modalidad'] === 'ida_vuelta') {
+            foreach ($jornadasIda as $partidosJornada) {
+                $partidosVuelta = [];
+
+                foreach ($partidosJornada as $partido) {
+                    $partidosVuelta[] = [
+                        'local' => $partido['visitante'],
+                        'visitante' => $partido['local'],
+                    ];
+                }
+
+                $jornadasCompletas[] = $partidosVuelta;
+            }
+        }
+
+        $fechaInicio = \Illuminate\Support\Carbon::parse($datos['fecha_inicio'])
+            ->setTimeFromTimeString($datos['hora_base']);
+
+        DB::transaction(function () use ($jornadasCompletas, $fechaInicio, $datos) {
+            foreach ($jornadasCompletas as $indice => $partidosJornada) {
+                $fechaJornada = $fechaInicio->copy()->addDays(
+                    $indice * (int) $datos['dias_entre_jornadas']
+                );
+
+                foreach ($partidosJornada as $indicePartido => $partido) {
+                    $fechaPartido = $fechaJornada->copy()
+                        ->addMinutes($indicePartido * 90);
+
+                    Partido::create([
+                        'fecha_hora' => $fechaPartido,
+                        'lugar' => $datos['sede'],
+                        'equipo_local_id' => $partido['local']->id,
+                        'equipo_visitante_id' => $partido['visitante']->id,
+                        'puntos_local' => null,
+                        'puntos_visitante' => null,
+                        'estado' => 'programado',
+                    ]);
+                }
+            }
+        });
+
+        return redirect()
+            ->route('partidos.index')
+            ->with('success', 'Calendario generado correctamente.');
+    }
+
+
     public function create(): View
     {
-        return view('partidos.crear', ['equipos' => Equipo::orderBy('nombre')->get()]);
+        return view('partidos.crear', [
+            'equipos' => Equipo::orderBy('nombre')->get(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $partido = Partido::create($this->validarPartido($request));
 
-        return redirect()->route('partidos.show', $partido)->with('success', 'Partido registrado correctamente.');
+        return redirect()
+            ->route('partidos.show', $partido)
+            ->with('success', 'Partido registrado correctamente.');
     }
 
     public function show(Partido $partido): View
     {
-        $partido->load([
-            'local.jugadores' => fn ($q) => $q->orderBy('dorsal')->orderBy('apellido'),
-            'visitante.jugadores' => fn ($q) => $q->orderBy('dorsal')->orderBy('apellido'),
-            'estadisticas',
-        ]);
+        $partido->load(['local', 'visitante']);
 
-        return view('partidos.detalle', [
-            'partido' => $partido,
-            'estadisticasPorJugador' => $partido->estadisticas->keyBy('jugador_id'),
-        ]);
+        return view('partidos.detalle', compact('partido'));
     }
 
     public function edit(Partido $partido): View
@@ -90,87 +298,18 @@ class ControladorPartido extends Controlador
     {
         $partido->update($this->validarPartido($request));
 
-        return redirect()->route('partidos.show', $partido)->with('success', 'Partido actualizado correctamente.');
+        return redirect()
+            ->route('partidos.show', $partido)
+            ->with('success', 'Partido actualizado correctamente.');
     }
 
     public function destroy(Partido $partido): RedirectResponse
     {
         $partido->delete();
 
-        return redirect()->route('partidos.index')->with('success', 'Partido eliminado correctamente.');
-    }
-
-    public function guardarEstadisticas(Request $request, Partido $partido): RedirectResponse
-    {
-        if ($partido->estado !== 'finalizado') {
-            throw ValidationException::withMessages([
-                'estadisticas' => 'Solo se pueden registrar estadísticas cuando el partido está finalizado.',
-            ]);
-        }
-
-        $datos = $request->validate([
-            'estadisticas' => ['required', 'array'],
-            'estadisticas.*.puntos' => ['nullable', 'integer', 'min:0', 'max:300'],
-            'estadisticas.*.rebotes' => ['nullable', 'integer', 'min:0', 'max:100'],
-            'estadisticas.*.asistencias' => ['nullable', 'integer', 'min:0', 'max:100'],
-        ]);
-
-        $partido->load(['local.jugadores', 'visitante.jugadores']);
-
-        $jugadoresLocalIds = $partido->local->jugadores->pluck('id')->all();
-        $jugadoresVisitanteIds = $partido->visitante->jugadores->pluck('id')->all();
-        $jugadoresValidos = array_merge($jugadoresLocalIds, $jugadoresVisitanteIds);
-
-        $sumaLocal = 0;
-        $sumaVisitante = 0;
-        $filasAGuardar = [];
-
-        foreach ($datos['estadisticas'] as $jugadorId => $valores) {
-            $jugadorId = (int) $jugadorId;
-            if (! in_array($jugadorId, $jugadoresValidos, true)) {
-                throw ValidationException::withMessages([
-                    'estadisticas' => 'Uno de los jugadores enviados no pertenece a los equipos de este partido.',
-                ]);
-            }
-
-            $puntos = (int) ($valores['puntos'] ?? 0);
-            $rebotes = (int) ($valores['rebotes'] ?? 0);
-            $asistencias = (int) ($valores['asistencias'] ?? 0);
-
-            if (in_array($jugadorId, $jugadoresLocalIds, true)) {
-                $sumaLocal += $puntos;
-            } else {
-                $sumaVisitante += $puntos;
-            }
-
-            $filasAGuardar[$jugadorId] = [
-                'puntos' => $puntos,
-                'rebotes' => $rebotes,
-                'asistencias' => $asistencias,
-            ];
-        }
-
-        $erroresSuma = [];
-        if ($sumaLocal > (int) $partido->puntos_local) {
-            $erroresSuma['estadisticas_local'] = "La suma de puntos de {$partido->local->nombre} ({$sumaLocal}) no puede superar su marcador ({$partido->puntos_local}).";
-        }
-        if ($sumaVisitante > (int) $partido->puntos_visitante) {
-            $erroresSuma['estadisticas_visitante'] = "La suma de puntos de {$partido->visitante->nombre} ({$sumaVisitante}) no puede superar su marcador ({$partido->puntos_visitante}).";
-        }
-        if ($erroresSuma !== []) {
-            throw ValidationException::withMessages($erroresSuma);
-        }
-
-        DB::transaction(function () use ($partido, $filasAGuardar): void {
-            foreach ($filasAGuardar as $jugadorId => $valores) {
-                EstadisticaPartido::updateOrCreate(
-                    ['partido_id' => $partido->id, 'jugador_id' => $jugadorId],
-                    $valores
-                );
-            }
-        });
-
-        return redirect()->route('partidos.show', $partido)->with('success', 'Estadísticas por jugador guardadas correctamente.');
+        return redirect()
+            ->route('partidos.index')
+            ->with('success', 'Partido eliminado correctamente.');
     }
 
     private function validarPartido(Request $request): array

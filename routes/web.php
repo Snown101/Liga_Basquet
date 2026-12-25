@@ -28,12 +28,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/jugadores/{jugador}/editar', [ControladorJugador::class, 'edit'])->name('jugadores.edit');
     Route::put('/jugadores/{jugador}', [ControladorJugador::class, 'update'])->name('jugadores.update');
     Route::delete('/jugadores/{jugador}', [ControladorJugador::class, 'destroy'])->name('jugadores.destroy');
+    
     Route::get('/partidos/calendario', [ControladorPartido::class, 'crearCalendario'])
     ->name('partidos.calendario.create');
-
     Route::post('/partidos/calendario', [ControladorPartido::class, 'previsualizarCalendario'])
         ->name('partidos.calendario.preview');
-
+    Route::post('/partidos/calendario/generar', [ControladorPartido::class, 'generarCalendario'])
+    ->name('partidos.calendario.generate');
 
     Route::resource('partidos', ControladorPartido::class);
     Route::get('/estadisticas', [ControladorEstadistica::class, 'index'])->name('estadisticas.index');
