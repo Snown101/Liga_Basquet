@@ -1,12 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <title>@yield('title', 'Liga de Básquetbol')</title>
+
     <style>
         :root {
             --nba-blue: #1d428a;
@@ -17,6 +21,7 @@
             --surface: #ffffff;
             --page: #f3f5f8;
             --nav: #080b12;
+
             color: var(--ink);
             background: var(--page);
             font-family: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif;
@@ -24,8 +29,13 @@
             text-rendering: optimizeLegibility;
         }
 
-        * { box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
 
         body {
             margin: 0;
@@ -43,17 +53,25 @@
             background: linear-gradient(90deg, var(--nba-blue) 0 49%, var(--nba-red) 49% 100%);
         }
 
+        /* CONTENEDORES */
+
+        .container {
+            width: min(1200px, 92%);
+            margin: 0 auto;
+        }
+
+        main.container {
+            padding: 34px 0 60px;
+        }
+
+        /* NAVEGACIÓN */
+
         body > nav {
             padding: 0;
             color: #fff;
             background: var(--nav);
             border-bottom: 1px solid rgba(255,255,255,.1);
             box-shadow: 0 5px 18px rgba(8,11,18,.13);
-        }
-
-        .container {
-            width: min(1200px, 92%);
-            margin: 0 auto;
         }
 
         body > nav .container {
@@ -76,7 +94,7 @@
             margin-right: auto;
             padding: 12px 18px 12px 0;
             color: #fff;
-            font-family: 'Oswald', 'Roboto Condensed', sans-serif;
+            font-family: 'Oswald', sans-serif;
             font-size: 1.35rem;
             font-weight: 700;
             letter-spacing: .035em;
@@ -121,7 +139,7 @@
             background: rgba(255,255,255,.045);
         }
 
-        main.container { padding: 34px 0 60px; }
+        /* TIPOGRAFÍA */
 
         h1, h2, h3, h4 {
             color: #111827;
@@ -157,8 +175,13 @@
             font-size: 1.4rem;
         }
 
-        h3 { font-size: 1.15rem; }
-        p { margin-top: 0; }
+        h3 {
+            font-size: 1.15rem;
+        }
+
+        p {
+            margin-top: 0;
+        }
 
         main a:not(.btn) {
             color: var(--nba-blue);
@@ -167,7 +190,11 @@
             text-underline-offset: 3px;
         }
 
-        main a:not(.btn):hover { color: var(--nba-red); }
+        main a:not(.btn):hover {
+            color: var(--nba-red);
+        }
+
+        /* TARJETAS Y CUADRÍCULAS */
 
         .card {
             position: relative;
@@ -198,7 +225,9 @@
             transition: transform .18s ease, box-shadow .18s ease;
         }
 
-        .grid > .card:nth-child(even) { border-top-color: var(--nba-red); }
+        .grid > .card:nth-child(even) {
+            border-top-color: var(--nba-red);
+        }
 
         .grid > .card:hover {
             transform: translateY(-2px);
@@ -208,12 +237,14 @@
         .metric {
             margin: 8px 0 0;
             color: var(--nba-blue);
-            font-family: 'Oswald', 'Roboto Condensed', sans-serif;
+            font-family: 'Oswald', sans-serif;
             font-size: clamp(2rem, 4vw, 2.8rem);
             font-weight: 600;
             letter-spacing: -.025em;
             line-height: 1.1;
         }
+
+        /* FORMULARIOS */
 
         label {
             display: block;
@@ -242,9 +273,14 @@
             cursor: pointer;
         }
 
-        input::placeholder, textarea::placeholder { color: #98a2b3; }
+        input::placeholder,
+        textarea::placeholder {
+            color: #98a2b3;
+        }
 
-        input:focus, select:focus, textarea:focus {
+        input:focus,
+        select:focus,
+        textarea:focus {
             border-color: var(--nba-blue);
             outline: none;
             box-shadow: 0 0 0 3px rgba(29,66,138,.12);
@@ -256,7 +292,11 @@
             accent-color: var(--nba-red);
         }
 
-        .field { margin-bottom: 17px; }
+        .field {
+            margin-bottom: 17px;
+        }
+
+        /* BOTONES */
 
         .btn {
             display: inline-flex;
@@ -269,7 +309,7 @@
             background: var(--nba-red);
             color: #fff;
             cursor: pointer;
-            font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif;
+            font-family: 'Roboto Condensed', sans-serif;
             font-size: .84rem;
             font-weight: 700;
             letter-spacing: .045em;
@@ -286,14 +326,52 @@
             color: #fff;
         }
 
-        .btn-secondary { border-color: var(--nba-blue); background: var(--nba-blue); }
-        .btn-secondary:hover { border-color: #16346d; background: #16346d; }
-        .btn-danger { border-color: #b42318; background: #b42318; }
-        .btn-danger:hover { border-color: #912018; background: #912018; }
-        .btn-success { border-color: #087443; background: #087443; }
-        .btn-success:hover { border-color: #065b35; background: #065b35; }
-        .btn-muted { border-color: #64748b; background: #64748b; }
-        .btn-muted:hover { border-color: #475569; background: #475569; }
+        .btn:focus-visible {
+            outline: 3px solid rgba(29,66,138,.35);
+            outline-offset: 2px;
+        }
+
+        .btn-secondary {
+            border-color: var(--nba-blue);
+            background: var(--nba-blue);
+        }
+
+        .btn-secondary:hover {
+            border-color: #16346d;
+            background: #16346d;
+        }
+
+        .btn-danger {
+            border-color: #b42318;
+            background: #b42318;
+        }
+
+        .btn-danger:hover {
+            border-color: #912018;
+            background: #912018;
+        }
+
+        .btn-success {
+            border-color: #087443;
+            background: #087443;
+        }
+
+        .btn-success:hover {
+            border-color: #065b35;
+            background: #065b35;
+        }
+
+        .btn-muted {
+            border-color: #64748b;
+            background: #64748b;
+        }
+
+        .btn-muted:hover {
+            border-color: #475569;
+            background: #475569;
+        }
+
+        /* TABLAS */
 
         table {
             width: 100%;
@@ -321,12 +399,32 @@
             white-space: nowrap;
         }
 
-        tbody tr:nth-child(even) { background: #f8fafc; }
-        tbody tr:hover { background: #eef3fb; }
-        tbody tr:last-child td { border-bottom-color: #d5dce5; }
+        tbody tr:nth-child(even) {
+            background: #f8fafc;
+        }
 
-        .actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-        .inline { display: inline; }
+        tbody tr:hover {
+            background: #eef3fb;
+        }
+
+        tbody tr:last-child td {
+            border-bottom-color: #d5dce5;
+        }
+
+        /* ACCIONES */
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .inline {
+            display: inline;
+        }
+
+        /* ALERTAS */
 
         .alert {
             margin-bottom: 18px;
@@ -337,12 +435,29 @@
             font-weight: 600;
         }
 
-        .alert-success { border-left-color: #079455; background: #ecfdf3; color: #05603a; }
-        .alert-error { border-left-color: var(--nba-red); background: #fff1f2; color: #9f1239; }
-        .alert-info { border-left-color: var(--nba-blue); background: #eff6ff; color: #1e3a8a; }
+        .alert-success {
+            border-left-color: #079455;
+            background: #ecfdf3;
+            color: #05603a;
+        }
 
-        .muted { color: var(--muted); }
+        .alert-error {
+            border-left-color: var(--nba-red);
+            background: #fff1f2;
+            color: #9f1239;
+        }
 
+        .alert-info {
+            border-left-color: var(--nba-blue);
+            background: #eff6ff;
+            color: #1e3a8a;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        /* INSIGNIAS DE ESTADO DE PARTIDOS */
         .badge {
             display: inline-flex;
             align-items: center;
@@ -356,10 +471,18 @@
             text-transform: uppercase;
         }
 
-        .badge-finalizado { background: #d1fae5; color: #065f46; }
-        .badge-programado { background: #dbeafe; color: #1e40af; }
+        .badge-finalizado {
+            background: #d1fae5;
+            color: #065f46;
+        }
 
-        /* Issue #7: Insignia circular con color oficial y siglas */
+        .badge-programado {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        /* INSIGNIAS DE EQUIPOS - ISSUE #7 */
+
         .team-label {
             display: inline-flex;
             align-items: center;
@@ -375,7 +498,7 @@
             flex: 0 0 32px;
             border-radius: 50%;
             color: #fff;
-            font-family: 'Oswald', 'Roboto Condensed', sans-serif;
+            font-family: 'Oswald', sans-serif;
             font-size: .72rem;
             font-weight: 700;
             letter-spacing: .04em;
@@ -383,7 +506,8 @@
             box-shadow: 0 1px 3px rgba(0,0,0,.18);
         }
 
-        /* Issue #6: Racha de últimos 5 partidos (G / P) */
+        /* RACHA DE LOS ÚLTIMOS 5 PARTIDOS - ISSUE #6 */
+
         .racha-wrap {
             display: inline-flex;
             align-items: center;
@@ -403,10 +527,16 @@
             line-height: 1;
         }
 
-        .racha-g { background: #16a34a; }
-        .racha-p { background: #dc2626; }
+        .racha-g {
+            background: #16a34a;
+        }
 
-        /* Issue #3: Casillas compactas del Box Score */
+        .racha-p {
+            background: #dc2626;
+        }
+
+        /* BOX SCORE - ISSUE #3 */
+
         .stat-input {
             width: 68px;
             padding: 6px 8px;
@@ -414,7 +544,13 @@
             font-weight: 700;
         }
 
-        .print-only { display: none; }
+        /* IMPRESIÓN - ISSUE #8 */
+
+        .print-only {
+            display: none;
+        }
+
+        /* PAGINACIÓN */
 
         main nav[role="navigation"] {
             padding: 12px 0;
@@ -435,30 +571,105 @@
             text-transform: none;
         }
 
-        @media (max-width: 760px) {
-            body > nav .container { min-height: auto; gap: 4px; padding: 12px 0 0; }
-            body > nav .brand { width: 100%; margin-right: 0; padding: 4px 0 10px; }
-            body > nav a:not(.brand):not(.btn) { min-height: 42px; padding: 0 10px; font-size: .75rem; }
-            body > nav form { padding-bottom: 8px; }
-            main.container { padding-top: 25px; }
-            .card { padding: 17px; }
-            table { display: block; overflow-x: auto; white-space: nowrap; }
-            .actions { gap: 6px; }
-            .btn { padding: 9px 11px; }
+        main nav[role="navigation"] a:hover {
+            border-color: var(--nba-blue);
+            background: #f0f5ff;
+            color: var(--nba-blue);
         }
 
-        /* Issue #8: Vista limpia de impresión (@media print) */
+        /* RESPONSIVE */
+
+        @media (max-width: 760px) {
+            body > nav .container {
+                min-height: auto;
+                gap: 4px;
+                padding: 12px 0 0;
+            }
+
+            body > nav .brand {
+                width: 100%;
+                margin-right: 0;
+                padding: 4px 0 10px;
+            }
+
+            body > nav a:not(.brand):not(.btn) {
+                min-height: 42px;
+                padding: 0 10px;
+                font-size: .75rem;
+            }
+
+            body > nav form {
+                padding-bottom: 8px;
+            }
+
+            main.container {
+                padding-top: 25px;
+            }
+
+            .card {
+                padding: 17px;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+            .actions {
+                gap: 6px;
+            }
+
+            .btn {
+                padding: 9px 11px;
+            }
+        }
+
+        /* ACCESIBILIDAD */
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+            }
+        }
+
+        /* VISTA DE IMPRESIÓN */
+
         @media print {
-            body { background: #fff !important; color: #000 !important; font-size: 12px; }
+            body {
+                background: #fff !important;
+                color: #000 !important;
+                font-size: 12px;
+            }
+
             body::before,
             body > nav,
             .no-print,
             .actions,
             .alert,
             button,
-            .btn { display: none !important; }
-            .print-only { display: block !important; }
-            main.container { width: 100%; padding: 0; margin: 0; }
+            .btn {
+                display: none !important;
+            }
+
+            .print-only {
+                display: block !important;
+            }
+
+            main.container {
+                width: 100%;
+                padding: 0;
+                margin: 0;
+            }
+
             .card {
                 border: 1px solid #999 !important;
                 box-shadow: none !important;
@@ -466,9 +677,22 @@
                 margin-bottom: 14px;
                 padding: 14px;
             }
-            h1::before { display: none; }
-            h1 { padding-left: 0; font-size: 20px; margin-bottom: 8px; }
-            table { font-size: 11px; display: table !important; }
+
+            h1::before {
+                display: none;
+            }
+
+            h1 {
+                padding-left: 0;
+                font-size: 20px;
+                margin-bottom: 8px;
+            }
+
+            table {
+                font-size: 11px;
+                display: table !important;
+            }
+
             th {
                 background: #eee !important;
                 color: #000 !important;
@@ -476,12 +700,14 @@
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
             }
+
             .stat-input {
                 border: none !important;
                 background: transparent !important;
                 padding: 0 !important;
                 width: auto !important;
             }
+
             .team-badge {
                 border: 1px solid #000;
                 -webkit-print-color-adjust: exact;
@@ -490,20 +716,34 @@
         }
     </style>
 </head>
+
 <body>
+
+@php
+    $tienePortalPublico = \Illuminate\Support\Facades\Route::has('inicio.publico');
+
+    $urlMarca = auth()->check()
+        ? route('dashboard')
+        : ($tienePortalPublico
+            ? route('inicio.publico')
+            : route('login'));
+@endphp
 
 <nav>
     <div class="container">
 
-        <a class="brand" href="{{ route('publico.inicio') }}">
+        <a class="brand" href="{{ $urlMarca }}">
             Liga de Básquetbol
         </a>
 
         @auth
 
             <a href="{{ route('dashboard') }}">Inicio</a>
+
             <a href="{{ route('equipos.index') }}">Equipos</a>
+
             <a href="{{ route('partidos.index') }}">Partidos</a>
+
             <a href="{{ route('estadisticas.index') }}">Estadísticas</a>
 
             <form class="inline" method="POST" action="{{ route('logout') }}">
@@ -515,13 +755,29 @@
 
         @else
 
-            <a href="{{ route('publico.inicio') }}">Inicio</a>
-            <a href="{{ route('publico.inicio') }}#posiciones">Posiciones</a>
-            <a href="{{ route('publico.inicio') }}#calendario">Calendario</a>
+            @if ($tienePortalPublico)
 
-            <a href="{{ route('login') }}" class="btn btn-primary">
-                Iniciar sesión
-            </a>
+                <a href="{{ route('inicio.publico') }}">Inicio</a>
+
+                <a href="{{ route('inicio.publico') }}#posiciones">
+                    Posiciones
+                </a>
+
+                <a href="{{ route('inicio.publico') }}#calendario">
+                    Calendario
+                </a>
+
+                <a class="btn btn-secondary" href="{{ route('login') }}">
+                    Iniciar sesión
+                </a>
+
+            @else
+
+                <a href="{{ route('login') }}">Iniciar sesión</a>
+
+                <a href="{{ route('register') }}">Registrarse</a>
+
+            @endif
 
         @endauth
 
@@ -529,18 +785,30 @@
 </nav>
 
 <main class="container">
+
     @if (session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
-    @if ($errors->any())
-        <div class="alert alert-error">
-            <strong>Corrige los siguientes datos:</strong>
-            <ul>
-                @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
-            </ul>
+        <div class="alert alert-success">
+            {{ session('success') }}
         </div>
     @endif
+
+    @if ($errors->any())
+        <div class="alert alert-error">
+
+            <strong>Corrige los siguientes datos:</strong>
+
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+
+        </div>
+    @endif
+
     @yield('content')
+
 </main>
+
 </body>
 </html>

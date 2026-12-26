@@ -13,13 +13,25 @@ class Jugador extends Model
 
     protected $table = 'jugadores';
 
-    protected $fillable = ['equipo_id', 'nombre', 'apellido', 'dorsal', 'posicion'];
+    protected $fillable = [
+        'equipo_id',
+        'nombre',
+        'apellido',
+        'dorsal',
+        'posicion',
+    ];
 
+    /**
+     * Equipo al que pertenece el jugador.
+     */
     public function equipo(): BelongsTo
     {
         return $this->belongsTo(Equipo::class);
     }
 
+    /**
+     * Estadísticas individuales registradas para el jugador.
+     */
     public function estadisticas(): HasMany
     {
         return $this->hasMany(EstadisticaPartido::class);

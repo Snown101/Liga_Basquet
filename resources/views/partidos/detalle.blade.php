@@ -50,7 +50,7 @@
             <h2 style="margin:0;border:0;padding:0;">Estadísticas por jugador (Box Score)</h2>
             <span class="badge badge-finalizado no-print">Disponible en estado Finalizado</span>
         </div>
-        <form method="POST" action="{{ route('partidos.estadisticas.store', $partido) }}">
+        <form method="POST" action="{{ route('partidos.estadisticas.guardar', $partido) }}">
             @csrf
             <div class="grid-2">
                 <div>
